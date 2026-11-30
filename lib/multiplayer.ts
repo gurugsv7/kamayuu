@@ -7,6 +7,8 @@ const KEY=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||'';
 export class MultiplayerService {
  client:SupabaseClient; room:any=null; channels:RealtimeChannel[]=[]; closed=false; version=-1; deadline:any; reconnecting=false; myTurn=false; holding=false; lastInput=0; lastRecover=0;
  onPacket:(packet:any)=>void; onConnection:(status:string)=>void; onPresence:(ids:string[])=>void;
+ /** Called once when the server says this player no longer has a seat (left from another tab or device, or removed). */
+ onRemoved?:(message:string)=>void;
  constructor(onPacket:(packet:any)=>void,onConnection:(status:string)=>void,onPresence:(ids:string[])=>void){
   if(!supabaseConfigured())throw Error('Online play is not configured yet.');
   this.client=auth();
@@ -95,11 +97,21 @@ export class MultiplayerService {
     if(status==='SUBSCRIBED'){
      clearTimeout(timer);if(channel===presence)await presence.track({connected:true});
      this.onConnection('Connected');resolve();if(subscribed)await this.recover();subscribed=true;
-    }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){this.onConnection('Reconnecting…');}
+    }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
+     // Ask the server what happened (rate-limited by resume): a private channel also
+     // errors once the seat is gone, and only recover can tell that apart.
+     this.onConnection('Reconnecting…');if(subscribed)this.resume();
+    }
    });
   })));
  }
- async recover(){if(!this.room||this.closed)return;try{const packet=await this.request('recover');this.receive(packet);if(!this.closed)this.onConnection('Connected');}catch{if(!this.closed)this.onConnection('Reconnecting…');}}
+ async recover(){if(!this.room||this.closed)return;try{const packet=await this.request('recover');this.receive(packet);if(!this.closed)this.onConnection('Connected');}catch(error){
+  if(this.closed)return;
+  // 403: the server no longer counts this player as a member. Retrying can never
+  // succeed, so stop here instead of showing "Reconnecting…" forever.
+  if((error as {status?:number})?.status===403){localStorage.removeItem('lotus-room');await this.close();this.onRemoved?.('You are no longer at this table.');return;}
+  this.onConnection('Reconnecting…');
+ }}
  // Tab switching must not turn into an unbounded stream of edge invocations.
  resume=()=>{if(this.closed||this.reconnecting||!this.room||Date.now()-this.lastRecover<5000)return;this.lastRecover=Date.now();this.reconnecting=true;this.recover().finally(()=>{this.reconnecting=false;});};
  visibility=()=>{if(!document.hidden)this.resume();};

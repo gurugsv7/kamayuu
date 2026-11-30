@@ -1,4 +1,4 @@
-.reviewer-entry{position:absolute;top:84%;left:50%;transform:translateX(-50%);z-index:21;min-height:44px;padding:8px 16px;color:#d4bc89;background:transparent;border:0;font-size:12px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.reviewer-entry{align-self:center;margin-top:-6px;min-height:44px;padding:8px 16px;color:#d4bc89;background:transparent;border:0;font-size:12px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 .reviewer-signin{position:fixed;inset:0;z-index:180;background:radial-gradient(ellipse at 50% 15%,#18303d88,transparent 65%),linear-gradient(#08131eef,#050c12f5),url('/onboarding-bg.webp') center/cover;overflow:auto;overscroll-behavior:contain;color:#ead8b0;padding:max(20px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));display:flex;flex-direction:column}
 .reviewer-signin-sheet{width:100%;max-width:390px;margin:auto;flex-shrink:0;padding:12px 0 24px}
 .reviewer-back{display:flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;color:#bca77e;font-size:13px;margin-bottom:24px}

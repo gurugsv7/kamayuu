@@ -51,3 +51,27 @@ test('unrecoverable private-table authentication does not retry under another id
  try{await assert.rejects(table.request('recover'),/Session expired/);assert.equal(signouts,0);assert.equal(requests,1);}
  finally{await table.close();Object.assign(globalThis,saved);}
 });
+
+test('losing the seat on the server ends the table instead of reconnecting forever',async()=>{
+ const saved={window:globalThis.window,document:globalThis.document,localStorage:globalThis.localStorage};
+ const target={addEventListener(){},removeEventListener(){}};globalThis.window=target;globalThis.document=target;
+ const storage=new Map([['lotus-room','room-1']]);globalThis.localStorage={removeItem:k=>storage.delete(k)};
+ const statuses=[],removed=[];const table=new MultiplayerService(()=>{},s=>statuses.push(s),()=>{});
+ table.onRemoved=message=>removed.push(message);table.room={id:'room-1'};
+ table.request=async()=>{throw Object.assign(Error('You are not a member of this room.'),{status:403});};
+ try{
+  await table.recover();
+  assert.equal(table.closed,true);assert.equal(storage.has('lotus-room'),false);
+  assert.deepEqual(removed,['You are no longer at this table.']);assert.equal(statuses.includes('Reconnecting…'),false);
+ }finally{await table.close();Object.assign(globalThis,saved);}
+});
+
+test('a transient recover failure still reports reconnecting and keeps the seat',async()=>{
+ const saved={window:globalThis.window,document:globalThis.document};
+ const target={addEventListener(){},removeEventListener(){}};globalThis.window=target;globalThis.document=target;
+ const statuses=[],removed=[];const table=new MultiplayerService(()=>{},s=>statuses.push(s),()=>{});
+ table.onRemoved=message=>removed.push(message);table.room={id:'room-1'};
+ table.request=async()=>{throw Object.assign(Error('Could not reach the table.'),{status:503});};
+ try{await table.recover();assert.equal(table.closed,false);assert.deepEqual(removed,[]);assert.deepEqual(statuses,['Reconnecting…']);}
+ finally{await table.close();Object.assign(globalThis,saved);}
+});

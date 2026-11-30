@@ -120,6 +120,8 @@ html:has(.onboarding-viewport, .identity-viewport, .home-viewport) {
   -webkit-user-select: none;
 }
 .onboarding-canvas {
+  /* Shared by the button column and the footer so they can never overlap. */
+  --onboarding-controls-top: max(335px, min(67.97%, calc(100% - 290px)));
   position: relative;
   width: 100vw;
   /* Same fallback chain as above, ordered so 100dvh (most accurate) wins where
@@ -217,7 +219,10 @@ html:has(.onboarding-viewport, .identity-viewport, .home-viewport) {
 /* Buttons Container placed at exact 67.9% of the 576x1024 mockup */
 .onboarding-controls {
   position: absolute;
-  top: 67.97%;
+  /* The mockup position, lifted on short screens so both buttons, the reviewer
+     link and the footer links below them don't overlap, but never above the
+     wordmark baked into the background art (about 330px down at full width). */
+  top: var(--onboarding-controls-top);
   left: 50%;
   transform: translateX(-50%);
   width: 65.8%;
@@ -2411,7 +2416,7 @@ html.home-open,html.home-open body{overflow:hidden;overscroll-behavior:none}
 
 
 /* Public introduction and crawlable links fit below the sign-in controls. */
-.onboarding-about{top:93%;width:94%;white-space:normal;text-align:center;letter-spacing:.4px;font:11px/1.5 Arial,sans-serif;color:#d7c4a4}
+.onboarding-about{top:max(93%,calc(var(--onboarding-controls-top) + 228px));width:94%;white-space:normal;text-align:center;letter-spacing:.4px;font:11px/1.5 Arial,sans-serif;color:#d7c4a4}
 .onboarding-about h1{font:inherit;font-weight:600;margin:0}
 .onboarding-about p{margin:2px 0 4px}
 .onboarding-about a{pointer-events:auto;color:#edd09b;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:3px 6px}

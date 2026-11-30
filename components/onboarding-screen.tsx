@@ -224,9 +224,10 @@ export default function OnboardingScreen({
               </div>
             </button>
           </div>
-        </div>
 
-        {onReviewerSignIn&&<button type="button" className="reviewer-entry" disabled={!!authBusy} onClick={onReviewerSignIn}>Reviewer sign-in</button>}
+          {/* Sits in the button column so it can never cover Guest on short screens. */}
+          {onReviewerSignIn&&<button type="button" className="reviewer-entry" disabled={!!authBusy} onClick={onReviewerSignIn}>Reviewer sign-in</button>}
+        </div>
         <div className="onboarding-footer-tagline onboarding-about">
           <h1>Kamayuu — a free card game of memory &amp; nerve</h1>
           <p>Play solo against AI or with friends.</p>
